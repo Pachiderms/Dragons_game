@@ -1,13 +1,15 @@
 import pygame
+from pygame import font
 from player import Player
-from enemies import EnemyDragons, HideuxBraguettaure, Razorwhip, Gronk
+from enemies import HideuxBraguettaure, Razorwhip, Gronk
 from fishrain import BewilderbeastFishRain
 import random
+import os
 
 
 class Game:
 
-    def __init__(self):
+    def __init__(self, save_dir="dragons_game/dragons_game/logs/"):
 
         self.is_playing = False
         self.all_player = pygame.sprite.Group()
@@ -18,6 +20,7 @@ class Game:
         self.best_score = 0
         self.score = 0
         self.pressed = {}
+        self.save_dir = save_dir
 
     def start(self):
         self.is_playing = True
@@ -66,10 +69,12 @@ class Game:
             self.best_score = self.score
         self.score = 0
 
-    def update(self, screen):
+    def update(self, screen, fps):
         font = pygame.font.SysFont("monospace", 15)
         score_text = font.render(f"Score : {self.score}", 1, (0, 0, 0))
+        fps_text = font.render(f"FPS : {fps}", 1, (0, 0, 0))
         screen.blit(score_text, (20, 20))
+        screen.blit(fps_text, (20, 40))
         screen.blit(self.player.image, self.player.rect)
 
         self.player.stamina_update(screen)
@@ -115,3 +120,18 @@ class Game:
 
     def enemies_spawn(self, monster_name):
         self.enemies_drags.add(monster_name.__call__(self))
+        
+    def quit_game(self):
+        if not self.best_score == 0:
+            with open(self.save_dir + "var_logs.txt", "w") as file:
+                file.write(str(self.best_score) + "\n")
+
+    def load_score(self, screen):
+        if os.path.isfile(self.save_dir + "var_logs.txt"):
+            with open(self.save_dir + "var_logs.txt", "r") as file:
+                tmp = file.readline()
+                if tmp != "":
+                    self.best_score = float(tmp).__round__()
+
+        highest_score_text = pygame.font.SysFont("monospace", 15).render(f"Highest Score : {self.best_score}", False, (22, 229, 86))
+        screen.blit(highest_score_text, (0, 0))
